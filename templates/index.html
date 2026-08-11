@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartCare AI - Disease Prediction & Patient Management System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="brand">
+            <svg width="28" height="28" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>
+            SmartCare AI
+        </div>
+        <div class="nav-links">
+            <a href="/" class="active">Dashboard & Assessment</a>
+            <a href="/analytics">Analytics & EHR Logs</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="hero-banner">
+            <h1>SmartCare AI Health Assessment & Diagnostics</h1>
+            <p>An Advanced MCA Project on Intelligent Disease Risk Prediction & Electronic Health Record Management using Machine Learning.</p>
+        </div>
+
+        <div class="grid-2">
+            <!-- Assessment Form -->
+            <div class="card">
+                <h2 class="card-title">Patient Vitals & Diagnostic Input</h2>
+                <form id="predictForm">
+                    <div class="form-group">
+                        <label>Patient Full Name</label>
+                        <input type="text" id="patient_name" class="form-control" placeholder="e.g. Anish Kumar" required>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label>Age (Years)</label>
+                            <input type="number" id="age" class="form-control" value="45" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Gender</label>
+                            <select id="gender" class="form-control">
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label>Fasting Glucose (mg/dL)</label>
+                            <input type="number" id="glucose" class="form-control" value="145" step="0.1" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Systolic BP (mmHg)</label>
+                            <input type="number" id="blood_pressure" class="form-control" value="88" step="0.1" required>
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label>Serum Cholesterol (mg/dL)</label>
+                            <input type="number" id="cholesterol" class="form-control" value="230" step="0.1" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Body Mass Index (BMI)</label>
+                            <input type="number" id="bmi" class="form-control" value="31.5" step="0.1" required>
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label>Heart Rate (bpm)</label>
+                            <input type="number" id="heart_rate" class="form-control" value="78" step="0.1" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Serum Creatinine (mg/dL)</label>
+                            <input type="number" id="creatinine" class="form-control" value="1.0" step="0.1" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="margin-top: 1rem;">Run Machine Learning Risk Assessment</button>
+                </form>
+
+                <!-- ML Result Card -->
+                <div id="resultCard" class="result-card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                        <h3 style="font-size: 1.1rem; color: #166534;" id="resPatient">Patient Name</h3>
+                        <span id="riskBadge" class="risk-badge badge-high">High Risk</span>
+                    </div>
+                    <p style="font-size: 0.95rem; margin-bottom: 0.3rem;"><strong>ML Calculated Risk Probability:</strong> <span id="resScore">78%</span></p>
+                    <p style="font-size: 0.95rem; margin-bottom: 0.3rem;"><strong>Predicted Condition:</strong> <span id="resCondition">Diabetes Risk</span></p>
+                    <p style="font-size: 0.9rem; color: #15803d; background: #dcfce7; padding: 0.6rem; border-radius: 6px; margin-top: 0.5rem;">
+                        <strong>Clinical Recommendation:</strong> <span id="resRecommendation">Consult specialist immediately.</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Doctor Appointment Booking -->
+            <div class="card">
+                <h2 class="card-title">Book Specialist Appointment</h2>
+                <form id="appointmentForm">
+                    <div class="form-group">
+                        <label>Patient Name</label>
+                        <input type="text" id="app_name" class="form-control" placeholder="Enter patient name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Department / Specialist</label>
+                        <select id="app_dept" class="form-control">
+                            <option value="Endocrinology (Diabetes & Metabolic)">Endocrinology (Diabetes & Metabolic)</option>
+                            <option value="Cardiology (Heart Care)">Cardiology (Heart Care)</option>
+                            <option value="Nephrology (Kidney Care)">Nephrology (Kidney Care)</option>
+                            <option value="General Internal Medicine">General Internal Medicine</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Preferred Date</label>
+                        <input type="date" id="app_date" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Time Slot</label>
+                        <select id="app_slot" class="form-control">
+                            <option value="09:00 AM - 10:00 AM">09:00 AM - 10:00 AM</option>
+                            <option value="11:00 AM - 12:00 PM">11:00 AM - 12:00 PM</option>
+                            <option value="02:00 PM - 03:00 PM">02:00 PM - 03:00 PM</option>
+                            <option value="05:00 PM - 06:00 PM">05:00 PM - 06:00 PM</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="background-color: var(--primary-dark);">Confirm Appointment Booking</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- EHR Logs Table -->
+        <div class="card" style="margin-top: 2rem;">
+            <h2 class="card-title">Recent Patient Diagnosis & EHR Risk Logs</h2>
+            <div style="overflow-x: auto;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Patient Info</th>
+                            <th>Glucose</th>
+                            <th>Blood Pressure</th>
+                            <th>Cholesterol</th>
+                            <th>ML Risk Assessment</th>
+                            <th>Predicted Diagnosis</th>
+                        </tr>
+                    </thead>
+                    <tbody id="logsTableBody">
+                        <!-- Populated dynamically via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>SmartCare AI - MCA Final Year Master Project | Built for CDOE Academic Evaluation</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+.venv/
+env/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.db
+*.sqlite3
+*.log
+*.env
+.env
+SmartCare_AI_MCA_Presentation.pptx
+SmartCare_AI_Abstract.pdf
+.DS_Store
+.vscode/
+.idea/

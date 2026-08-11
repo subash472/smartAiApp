@@ -1,0 +1,16 @@
+age,gender,glucose,blood_pressure,cholesterol,bmi,heart_rate,insulin,creatinine,disease_risk,diagnosis
+45,Male,148,85,230,33.6,78,120,0.9,1,Diabetes
+32,Female,85,66,180,26.6,72,0,0.7,0,Normal
+58,Male,183,92,275,30.5,84,185,1.2,1,Heart Disease
+61,Female,120,88,240,29.1,70,95,2.4,1,Kidney Disease
+28,Male,89,70,165,22.4,68,0,0.8,0,Normal
+50,Female,160,90,210,31.2,80,140,1.0,1,Diabetes
+67,Male,135,95,290,28.4,76,110,1.1,1,Heart Disease
+42,Female,98,72,195,24.8,71,0,0.7,0,Normal
+55,Male,170,84,220,32.0,82,160,1.8,1,Kidney Disease
+38,Female,110,75,185,25.5,74,80,0.8,0,Normal
+63,Male,190,96,310,34.2,88,210,1.3,1,Heart Disease
+49,Female,155,82,205,29.8,75,130,0.9,1,Diabetes
+52,Male,125,86,215,27.5,73,100,2.1,1,Kidney Disease
+29,Female,92,68,172,21.9,69,0,0.7,0,Normal
+60,Male,175,90,260,31.5,85,175,1.0,1,Diabetes
