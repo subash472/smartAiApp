@@ -38,26 +38,22 @@ git push -u origin main
 
 ## Render deployment
 
-1. Log in to Render and create a new Web Service.
-2. Connect your GitHub repository.
-3. Set branch to `main`.
-4. Set build command:
+1. Push this project to a GitHub repository.
+2. Log in to Render and choose **New > Blueprint**.
+3. Connect the repository and deploy the `render.yaml` Blueprint.
 
-```text
-pip install -r requirements.txt
-```
+Render builds the app with `pip install -r requirements.txt` and starts it
+bound to Render's public service port. It will provide a public HTTPS URL that
+can be opened from any modern browser.
 
-5. Set start command:
+### Important data and privacy limitations
 
-```text
-gunicorn app:app
-```
-
-Render will assign a public URL such as:
-
-```text
-https://<your-app-name>.onrender.com
-```
+This app currently has no login or access controls. Anyone who can reach its
+public URL can use its patient-record features, so use demo data only. The app
+stores data in SQLite, and Render's default filesystem is temporary; records
+may be lost when the service restarts or is redeployed. Before using real
+patient information, add authentication and use secure, persistent storage
+appropriate to your privacy and compliance requirements.
 
 ## Files included
 

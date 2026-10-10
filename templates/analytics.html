@@ -22,7 +22,7 @@
     <div class="container">
         <div class="hero-banner" style="background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);">
             <h1>Healthcare Analytics & Risk Distribution</h1>
-            <p>Real-time machine learning prediction statistics, epidemiological distribution, and medical audit trails.</p>
+            <p>Charts refresh automatically when patient records are added or removed.</p>
         </div>
 
         <div class="grid-2">
@@ -31,49 +31,100 @@
                 <canvas id="riskPieChart" height="200"></canvas>
             </div>
             <div class="card">
-                <h2 class="card-title">Average Vital Parameters by Condition</h2>
+                <h2 class="card-title">Average Vitals for Saved Patients</h2>
                 <canvas id="vitalsBarChart" height="200"></canvas>
             </div>
         </div>
+        <p id="analyticsStatus" role="status" aria-live="polite"></p>
     </div>
 
     <script>
-        document.addEventListener('DOMContentLoaded', async () => {
-            const res = await fetch('/api/logs');
-            const data = await res.json();
-            if (data.success && data.logs.length > 0) {
-                let high = 0, moderate = 0, low = 0;
-                data.logs.forEach(l => {
-                    if (l.risk_level === 'High') high++;
-                    else if (l.risk_level === 'Moderate') moderate++;
-                    else low++;
-                });
+        document.addEventListener('DOMContentLoaded', () => {
+            let riskChart;
+            let vitalsChart;
+            let refreshInProgress = false;
+            const status = document.getElementById('analyticsStatus');
 
-                // Pie Chart
-                new Chart(document.getElementById('riskPieChart'), {
-                    type: 'doughnut',
-                    data: {
-                        labels: ['High Risk', 'Moderate Risk', 'Low Risk'],
-                        datasets: [{
-                            data: [high, moderate, low],
-                            backgroundColor: ['#ef4444', '#f59e0b', '#10b981']
-                        }]
-                    }
-                });
+            async function refreshAnalytics() {
+                if (refreshInProgress) return;
+                refreshInProgress = true;
 
-                // Bar Chart
-                new Chart(document.getElementById('vitalsBarChart'), {
-                    type: 'bar',
-                    data: {
-                        labels: ['Glucose (mg/dL)', 'BP (mmHg)', 'Cholesterol (mg/dL)', 'Heart Rate (bpm)'],
-                        datasets: [{
-                            label: 'Avg Population Vitals',
-                            data: [142, 84, 225, 76],
-                            backgroundColor: '#3b82f6'
-                        }]
+                try {
+                    const res = await fetch('/api/logs');
+                    if (!res.ok) throw new Error('Could not load patient records for analytics.');
+                    const data = await res.json();
+                    if (!data.success) throw new Error(data.error || 'Could not load patient records for analytics.');
+
+                    const logs = data.logs;
+                    const riskCounts = {
+                        High: 0,
+                        Moderate: 0,
+                        Low: 0
+                    };
+                    logs.forEach(log => {
+                        if (Object.hasOwn(riskCounts, log.risk_level)) riskCounts[log.risk_level]++;
+                    });
+
+                    const average = field => logs.length
+                        ? logs.reduce((total, log) => total + Number(log[field]), 0) / logs.length
+                        : 0;
+                    const riskData = [riskCounts.High, riskCounts.Moderate, riskCounts.Low];
+                    const vitalData = [
+                        average('glucose'),
+                        average('blood_pressure'),
+                        average('cholesterol'),
+                        average('heart_rate')
+                    ];
+
+                    if (!riskChart) {
+                        riskChart = new Chart(document.getElementById('riskPieChart'), {
+                            type: 'doughnut',
+                            data: {
+                                labels: ['High Risk', 'Moderate Risk', 'Low Risk'],
+                                datasets: [{
+                                    data: riskData,
+                                    backgroundColor: ['#ef4444', '#f59e0b', '#10b981']
+                                }]
+                            }
+                        });
+                    } else {
+                        riskChart.data.datasets[0].data = riskData;
+                        riskChart.update();
                     }
-                });
+
+                    if (!vitalsChart) {
+                        vitalsChart = new Chart(document.getElementById('vitalsBarChart'), {
+                            type: 'bar',
+                            data: {
+                                labels: ['Glucose (mg/dL)', 'BP (mmHg)', 'Cholesterol (mg/dL)', 'Heart Rate (bpm)'],
+                                datasets: [{
+                                    label: 'Average for saved patients',
+                                    data: vitalData,
+                                    backgroundColor: '#3b82f6'
+                                }]
+                            }
+                        });
+                    } else {
+                        vitalsChart.data.datasets[0].data = vitalData;
+                        vitalsChart.update();
+                    }
+
+                    status.textContent = logs.length
+                        ? `Showing analytics for ${logs.length} saved patient record${logs.length === 1 ? '' : 's'}.`
+                        : 'No saved patient records to display.';
+                } catch (error) {
+                    status.textContent = error.message;
+                    console.error('Could not refresh analytics:', error);
+                } finally {
+                    refreshInProgress = false;
+                }
             }
+
+            refreshAnalytics();
+            window.setInterval(refreshAnalytics, 5000);
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) refreshAnalytics();
+            });
         });
     </script>
 </body>

@@ -131,7 +131,10 @@
 
         <!-- EHR Logs Table -->
         <div class="card" style="margin-top: 2rem;">
-            <h2 class="card-title">Recent Patient Diagnosis & EHR Risk Logs</h2>
+            <div class="logs-heading">
+                <h2 class="card-title">Recent Patient Diagnosis & EHR Risk Logs</h2>
+                <button type="button" id="resetDataButton" class="btn btn-danger">Clear all saved data</button>
+            </div>
             <div style="overflow-x: auto;">
                 <table class="data-table">
                     <thead>
@@ -142,6 +145,7 @@
                             <th>Cholesterol</th>
                             <th>ML Risk Assessment</th>
                             <th>Predicted Diagnosis</th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody id="logsTableBody">

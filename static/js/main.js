@@ -78,6 +78,24 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    const resetDataButton = document.getElementById('resetDataButton');
+    if (resetDataButton) {
+        resetDataButton.addEventListener('click', async () => {
+            const confirmed = window.confirm('Clear all saved patient records, patient profiles, and appointments? This cannot be undone.');
+            if (!confirmed) return;
+
+            try {
+                const res = await fetch('/api/reset-data', { method: 'POST' });
+                const data = await res.json();
+                if (!data.success) throw new Error(data.error || 'Could not clear saved data.');
+                await loadRecentLogs();
+                alert(data.message);
+            } catch (err) {
+                alert(err.message || 'Could not clear saved data.');
+            }
+        });
+    }
+
     loadRecentLogs();
 });
 
@@ -90,24 +108,70 @@ async function loadRecentLogs() {
         const data = await res.json();
         if (data.success) {
             tableBody.innerHTML = '';
+            if (data.logs.length === 0) {
+                const emptyRow = document.createElement('tr');
+                const emptyCell = document.createElement('td');
+                emptyCell.colSpan = 7;
+                emptyCell.textContent = 'No patient records saved.';
+                emptyRow.appendChild(emptyCell);
+                tableBody.appendChild(emptyRow);
+                return;
+            }
             data.logs.forEach(log => {
                 const tr = document.createElement('tr');
-                tr.innerHTML = `
-                    <td><strong>${log.patient_name}</strong> (${log.age} / ${log.gender})</td>
-                    <td>${log.glucose} mg/dL</td>
-                    <td>${log.blood_pressure} mmHg</td>
-                    <td>${log.cholesterol} mg/dL</td>
-                    <td>
-                        <span class="risk-badge ${log.risk_level === 'High' ? 'badge-high' : log.risk_level === 'Moderate' ? 'badge-moderate' : 'badge-low'}">
-                            ${log.risk_score}% (${log.risk_level})
-                        </span>
-                    </td>
-                    <td>${log.predicted_condition}</td>
-                `;
+                const patientCell = document.createElement('td');
+                const patientName = document.createElement('strong');
+                patientName.textContent = log.patient_name;
+                patientCell.append(patientName, ` (${log.age} / ${log.gender})`);
+                tr.appendChild(patientCell);
+
+                [
+                    `${log.glucose} mg/dL`,
+                    `${log.blood_pressure} mmHg`,
+                    `${log.cholesterol} mg/dL`
+                ].forEach(value => {
+                    const cell = document.createElement('td');
+                    cell.textContent = value;
+                    tr.appendChild(cell);
+                });
+
+                const riskCell = document.createElement('td');
+                const riskBadge = document.createElement('span');
+                riskBadge.className = `risk-badge ${log.risk_level === 'High' ? 'badge-high' : log.risk_level === 'Moderate' ? 'badge-moderate' : 'badge-low'}`;
+                riskBadge.textContent = `${log.risk_score}% (${log.risk_level})`;
+                riskCell.appendChild(riskBadge);
+                tr.appendChild(riskCell);
+
+                const conditionCell = document.createElement('td');
+                conditionCell.textContent = log.predicted_condition;
+                tr.appendChild(conditionCell);
+
+                const actionCell = document.createElement('td');
+                const deleteButton = document.createElement('button');
+                deleteButton.type = 'button';
+                deleteButton.className = 'btn btn-danger btn-small';
+                deleteButton.textContent = 'Remove';
+                deleteButton.setAttribute('aria-label', `Remove ${log.patient_name} record`);
+                deleteButton.addEventListener('click', () => deletePatientLog(log.id, log.patient_name));
+                actionCell.appendChild(deleteButton);
+                tr.appendChild(actionCell);
                 tableBody.appendChild(tr);
             });
         }
     } catch (e) {
         console.error('Could not load logs:', e);
+    }
+}
+
+async function deletePatientLog(logId, patientName) {
+    if (!window.confirm(`Remove the saved record for ${patientName}?`)) return;
+
+    try {
+        const res = await fetch(`/api/logs/${logId}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error || 'Could not remove patient record.');
+        await loadRecentLogs();
+    } catch (err) {
+        alert(err.message || 'Could not remove patient record.');
     }
 }

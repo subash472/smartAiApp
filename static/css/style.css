@@ -158,6 +158,34 @@ body {
     background-color: #2563eb;
 }
 
+.logs-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.btn-danger {
+    background-color: var(--danger);
+    color: white;
+}
+
+.btn-danger:hover {
+    background-color: #dc2626;
+}
+
+.btn-small {
+    padding: 0.4rem 0.75rem;
+    font-size: 0.875rem;
+}
+
+@media (max-width: 600px) {
+    .logs-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
 .result-card {
     display: none;
     background: #f0fdf4;

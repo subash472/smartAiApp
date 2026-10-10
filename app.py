@@ -55,24 +55,10 @@ def init_db():
         )
     ''')
     
-    # Insert sample records if empty
-    cursor.execute('SELECT COUNT(*) FROM health_logs')
-    if cursor.fetchone()[0] == 0:
-        sample_data = [
-            ('Ramesh Kumar', 48, 'Male', 152, 88, 235, 31.2, 79, 1.1, 78.5, 'High', 'Diabetes Mellitus Risk', 'Consult Endocrinologist & regulate diet'),
-            ('Priya Sharma', 32, 'Female', 92, 70, 175, 23.4, 72, 0.7, 12.0, 'Low', 'Normal Health Assessment', 'Maintain routine exercise & balanced diet'),
-            ('Suresh Nair', 62, 'Male', 185, 95, 280, 29.8, 85, 1.4, 86.2, 'High', 'Cardiovascular Disease Risk', 'Immediate Cardiology consultation & lipid check'),
-            ('Anitha Roy', 55, 'Female', 128, 85, 210, 28.1, 74, 2.2, 64.0, 'Moderate', 'Renal Function Concern', 'Consult Nephrologist & recheck creatinine'),
-            ('Vikram Patel', 29, 'Male', 88, 72, 168, 22.1, 68, 0.8, 8.5, 'Low', 'Normal Health Assessment', 'Optimal vitals recorded')
-        ]
-        cursor.executemany('''
-            INSERT INTO health_logs 
-            (patient_name, age, gender, glucose, blood_pressure, cholesterol, bmi, heart_rate, creatinine, risk_score, risk_level, predicted_condition, recommendation)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        ''', sample_data)
-        
     conn.commit()
     conn.close()
+
+init_db()
 
 def calculate_ml_risk(age, glucose, bp, cholesterol, bmi, heart_rate, creatinine):
     """
@@ -197,6 +183,29 @@ def get_logs():
     conn.close()
     return jsonify({'success': True, 'logs': logs})
 
+@app.route('/api/logs/<int:log_id>', methods=['DELETE'])
+def delete_log(log_id):
+    conn = sqlite3.connect(DB_PATH)
+    cursor = conn.cursor()
+    cursor.execute('DELETE FROM health_logs WHERE id = ?', (log_id,))
+    deleted = cursor.rowcount
+    conn.commit()
+    conn.close()
+    if not deleted:
+        return jsonify({'success': False, 'error': 'Patient record not found.'}), 404
+    return jsonify({'success': True})
+
+@app.route('/api/reset-data', methods=['POST'])
+def reset_data():
+    conn = sqlite3.connect(DB_PATH)
+    cursor = conn.cursor()
+    cursor.execute('DELETE FROM health_logs')
+    cursor.execute('DELETE FROM patients')
+    cursor.execute('DELETE FROM appointments')
+    conn.commit()
+    conn.close()
+    return jsonify({'success': True, 'message': 'All patient records and appointments have been cleared.'})
+
 @app.route('/api/book_appointment', methods=['POST'])
 def book_appointment():
     try:
@@ -214,9 +223,6 @@ def book_appointment():
         return jsonify({'success': False, 'error': str(e)}), 400
 
 if __name__ == '__main__':
-    init_db()
-    init_db()
-    # Use PORT env var if provided by hosting platforms; bind to 0.0.0.0 for external access
     port = int(os.environ.get('PORT', 5000))
     host = os.environ.get('HOST', '0.0.0.0')
     print(f"Starting SmartCare AI Server on http://{host}:{port} ...")
